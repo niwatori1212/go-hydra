@@ -1,0 +1,28 @@
+{{ define "title" }}ログイン{{ end }}
+
+{{ define "content" }}
+<h1>Sign In</h1>
+<h2>Ory Kratos Integration</h2>
+<p class="description">アカウントにログインして、セッションを開始します。</p>
+
+<form action="/login" method="POST">
+    <div class="form-group">
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" name="email" placeholder="example@domain.com" required autocomplete="email">
+    </div>
+    
+    <div class="form-group">
+        <label for="password">パスワード</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+    </div>
+
+    <button type="submit" class="btn btn-primary">サインイン</button>
+</form>
+
+<div class="footer-text">
+    アカウントをお持ちでないですか？ <a href="/registration">新規登録</a>
+</div>
+<div class="footer-text" style="margin-top: 0.5rem;">
+    <a href="/">← ポータルに戻る</a>
+</div>
+{{ end }}

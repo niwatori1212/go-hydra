@@ -1,0 +1,106 @@
+volumes:
+  postgres-data:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+       # Ensure that the variables in .env match the same variables in devcontainer.json
+       - .env
+
+    volumes:
+      - ..:/workspaces/go-hydra:cached
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+    # Runs app on the same network as the database container, allows "forwardPorts" in devcontainer.json function.
+    network_mode: service:db
+    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally. 
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    env_file:
+      # Ensure that the variables in .env match the same variables in devcontainer.json
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-init:
+    image: postgres:latest
+    environment:
+      - PGPASSWORD=${POSTGRES_PASSWORD}
+    command: >
+      bash -c "
+        until pg_isready -h db -U postgres; do
+          sleep 1;
+        done;
+        psql -h db -U postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'hydra'\" | grep -q 1 || psql -h db -U postgres -c \"CREATE DATABASE hydra;\";
+        psql -h db -U postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'kratos'\" | grep -q 1 || psql -h db -U postgres -c \"CREATE DATABASE kratos;\";
+      "
+    depends_on:
+      db:
+        condition: service_healthy
+
+  hydra-migrate:
+    image: oryd/hydra:v2.2.0
+    environment:
+      - DSN=${HYDRA_DSN}
+    command: migrate sql -e --yes
+    restart: on-failure
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  hydra:
+    image: oryd/hydra:v2.2.0
+    command: serve all --dev
+    ports:
+      - "4444:4444"
+      - "4445:4445"
+    environment:
+      - DSN=${HYDRA_DSN}
+      - SECRETS_SYSTEM=${HYDRA_SECRETS_SYSTEM}
+      - URLS_SELF_ISSUER=${HYDRA_URLS_SELF_ISSUER}
+      - URLS_LOGIN=${HYDRA_URLS_LOGIN}
+      - URLS_CONSENT=${HYDRA_URLS_CONSENT}
+    depends_on:
+      hydra-migrate:
+        condition: service_completed_successfully
+
+  kratos-migrate:
+    image: oryd/kratos:v1.3.0
+    environment:
+      - DSN=${KRATOS_DSN}
+    command: migrate sql -e --yes -c /etc/config/kratos/kratos.yml
+    volumes:
+      - ../config/kratos:/etc/config/kratos
+    restart: on-failure
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  kratos:
+    image: oryd/kratos:v1.3.0
+    command: serve -c /etc/config/kratos/kratos.yml --watch-courier
+    ports:
+      - "4433:4433"
+      - "4434:4434"
+    environment:
+      - DSN=${KRATOS_DSN}
+      - SECRETS_COOKIE=${KRATOS_SECRETS_COOKIE}
+      - SECRETS_CIPHER=${KRATOS_SECRETS_CIPHER}
+    volumes:
+      - ../config/kratos:/etc/config/kratos
+    depends_on:
+      kratos-migrate:
+        condition: service_completed_successfully

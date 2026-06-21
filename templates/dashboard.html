@@ -1,0 +1,30 @@
+{{ define "title" }}ダッシュボード{{ end }}
+
+{{ define "content" }}
+<h1>Dashboard</h1>
+<h2>Ory Session Active</h2>
+<p class="description">ログインに成功しました！あなたのアカウント情報は以下の通りです。</p>
+
+<div class="profile-card">
+    <div class="profile-row">
+        <span class="profile-label">ユーザーID</span>
+        <span class="profile-value">usr_mock_12345abcd</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">メールアドレス</span>
+        <span class="profile-value">user@example.com</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">ステータス</span>
+        <span class="profile-value" style="color: var(--success);">アクティブ</span>
+    </div>
+</div>
+
+<form action="/logout" method="POST">
+    <button type="submit" class="btn btn-danger">ログアウト</button>
+</form>
+
+<div class="footer-text" style="margin-top: 1.5rem;">
+    <a href="/">← ポータルに戻る</a>
+</div>
+{{ end }}

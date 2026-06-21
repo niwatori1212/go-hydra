@@ -1,0 +1,18 @@
+# Devcontainer Environment Variables
+.devcontainer/.env
+
+# Go build artifacts & binaries
+/go-hydra
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Dependency directories
+/vendor/
+
+# OS metadata
+.DS_Store

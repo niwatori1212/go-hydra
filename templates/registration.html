@@ -1,0 +1,33 @@
+{{ define "title" }}新規登録{{ end }}
+
+{{ define "content" }}
+<h1>Sign Up</h1>
+<h2>Ory Kratos Integration</h2>
+<p class="description">新しいアカウントを作成してサービスを開始しましょう。</p>
+
+<form action="/registration" method="POST">
+    <div class="form-group">
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" name="email" placeholder="example@domain.com" required autocomplete="email">
+    </div>
+    
+    <div class="form-group">
+        <label for="password">パスワード</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="new-password">
+    </div>
+
+    <div class="form-group">
+        <label for="password_confirm">パスワード（確認）</label>
+        <input type="password" id="password_confirm" name="password_confirm" placeholder="••••••••" required autocomplete="new-password">
+    </div>
+
+    <button type="submit" class="btn btn-primary">アカウント作成</button>
+</form>
+
+<div class="footer-text">
+    すでにアカウントをお持ちですか？ <a href="/login">サインイン</a>
+</div>
+<div class="footer-text" style="margin-top: 0.5rem;">
+    <a href="/">← ポータルに戻る</a>
+</div>
+{{ end }}

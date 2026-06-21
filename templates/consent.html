@@ -1,0 +1,42 @@
+{{ define "title" }}アクセス同意の確認{{ end }}
+
+{{ define "content" }}
+<h1>App Authorization</h1>
+<h2>Ory Hydra Integration</h2>
+<p class="description">アプリケーション <strong>"Demo Client"</strong> があなたのアカウントへのアクセスを要求しています。許可する権限を選択してください。</p>
+
+<form action="/consent" method="POST">
+    <div class="scope-list">
+        <div class="scope-item">
+            <input type="checkbox" id="scope_openid" name="scopes" value="openid" checked required>
+            <div class="scope-label-wrapper">
+                <label for="scope_openid" class="scope-label">openid</label>
+                <div class="scope-desc">あなたのIDトークンの発行（必須）</div>
+            </div>
+        </div>
+        <div class="scope-item">
+            <input type="checkbox" id="scope_profile" name="scopes" value="profile" checked>
+            <div class="scope-label-wrapper">
+                <label for="scope_profile" class="scope-label">profile</label>
+                <div class="scope-desc">プロフィール情報（名前、写真など）へのアクセス</div>
+            </div>
+        </div>
+        <div class="scope-item">
+            <input type="checkbox" id="scope_email" name="scopes" value="email" checked>
+            <div class="scope-label-wrapper">
+                <label for="scope_email" class="scope-label">email</label>
+                <div class="scope-desc">メールアドレスへのアクセス</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button type="submit" name="submit" value="reject" class="btn btn-secondary" style="flex: 1;">拒否する</button>
+        <button type="submit" name="submit" value="accept" class="btn btn-primary" style="flex: 1;">アクセスを許可</button>
+    </div>
+</form>
+
+<div class="footer-text">
+    <a href="/">← ポータルに戻る</a>
+</div>
+{{ end }}

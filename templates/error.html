@@ -1,0 +1,15 @@
+{{ define "title" }}エラーが発生しました{{ end }}
+
+{{ define "content" }}
+<div class="error-icon">⚠️</div>
+<h1>An Error Occurred</h1>
+<h2>System Message</h2>
+<p class="description">リクエストの処理中に予期しないエラーが発生しました。</p>
+
+<div class="error-details">Error Code: 400 Bad Request
+Description: The session token has expired or is invalid.
+Request ID: req-8f92a34b-c120
+</div>
+
+<a href="/" class="btn btn-secondary">ポータルに戻る</a>
+{{ end }}
