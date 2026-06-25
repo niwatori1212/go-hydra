@@ -5,23 +5,29 @@
 <h2>Ory Kratos Integration</h2>
 <p class="description">新しいアカウントを作成してサービスを開始しましょう。</p>
 
-<form action="/registration" method="POST">
-    <div class="form-group">
-        <label for="email">メールアドレス</label>
-        <input type="email" id="email" name="email" placeholder="example@domain.com" required autocomplete="email">
-    </div>
-    
-    <div class="form-group">
-        <label for="password">パスワード</label>
-        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="new-password">
-    </div>
+{{ range .Messages }}
+<div class="message message-{{ .Type }}">{{ .Text }}</div>
+{{ end }}
 
-    <div class="form-group">
-        <label for="password_confirm">パスワード（確認）</label>
-        <input type="password" id="password_confirm" name="password_confirm" placeholder="••••••••" required autocomplete="new-password">
-    </div>
-
-    <button type="submit" class="btn btn-primary">アカウント作成</button>
+<form action="{{ .Action }}" method="{{ .Method }}">
+    {{ range .Fields }}
+        {{ if eq .Type "hidden" }}
+            <input type="hidden" name="{{ .Name }}" value="{{ .Value }}">
+        {{ else if eq .Type "submit" }}
+            <button type="submit" name="{{ .Name }}" value="{{ .Value }}" class="btn {{ if .Primary }}btn-primary{{ else }}btn-secondary{{ end }}"{{ if .Disabled }} disabled{{ end }}>{{ with .Label }}{{ . }}{{ else }}送信{{ end }}</button>
+        {{ else }}
+            <div class="form-group">
+                <label for="{{ .Name }}">{{ .Label }}</label>
+                <input type="{{ .Type }}" id="{{ .Name }}" name="{{ .Name }}" value="{{ .Value }}"
+                    {{ if .Required }}required{{ end }}
+                    {{ if .Disabled }}disabled{{ end }}
+                    {{ if .Autocomplete }}autocomplete="{{ .Autocomplete }}"{{ end }}>
+                {{ range .Messages }}
+                <div class="field-message field-message-{{ .Type }}">{{ .Text }}</div>
+                {{ end }}
+            </div>
+        {{ end }}
+    {{ end }}
 </form>
 
 <div class="footer-text">
