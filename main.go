@@ -37,15 +37,8 @@ func main() {
 		renderTemplate(w, "index.html", nil)
 	})
 
-	// ログイン画面
-	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			// ログイン成功モック: ダッシュボードへリダイレクト
-			http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
-			return
-		}
-		renderTemplate(w, "login.html", nil)
-	})
+	// ログイン画面（Ory Kratos の Login フロー連携）
+	http.HandleFunc("/login", handleLogin)
 
 	// ユーザー登録画面（Ory Kratos の Registration フロー連携）
 	http.HandleFunc("/registration", handleRegistration)
