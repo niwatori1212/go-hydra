@@ -47,15 +47,8 @@ func main() {
 		renderTemplate(w, "login.html", nil)
 	})
 
-	// ユーザー登録画面
-	http.HandleFunc("/registration", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			// 登録成功モック: ログイン画面へリダイレクト
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
-			return
-		}
-		renderTemplate(w, "registration.html", nil)
-	})
+	// ユーザー登録画面（Ory Kratos の Registration フロー連携）
+	http.HandleFunc("/registration", handleRegistration)
 
 	// 同意画面
 	http.HandleFunc("/consent", func(w http.ResponseWriter, r *http.Request) {

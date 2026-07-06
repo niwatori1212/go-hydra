@@ -184,6 +184,11 @@ input:focus {
   transform: translateY(1px);
 }
 
+/* フォーム内でボタンが続く場合の間隔（例: 「登録」と「戻る」） */
+.btn + .btn {
+  margin-top: 0.75rem;
+}
+
 /* Link Styles */
 .footer-text {
   margin-top: 1.5rem;
@@ -334,6 +339,49 @@ input:focus {
 
 .profile-value {
   font-weight: 500;
+}
+
+/* Kratos Flow Messages */
+.message {
+  border-radius: 10px;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.message-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+.message-success {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+.message-info {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+}
+
+/* Per-field validation messages */
+.field-message {
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  line-height: 1.35;
+}
+
+.field-message-error {
+  color: #fca5a5;
+}
+
+.field-message-info {
+  color: var(--text-secondary);
 }
 
 /* Animations */

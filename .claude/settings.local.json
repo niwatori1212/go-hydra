@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -o /dev/null -w \"kratos public: %{http_code}\\\\n\" http://localhost:4433/health/ready)",
+      "Bash(go version *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://kratos:4433/health/ready)",
+      "Bash(curl -s http://kratos:4433/health/ready)",
+      "Bash(gofmt -w kratos.go main.go)",
+      "Bash(go vet *)",
+      "Bash(go build *)",
+      "Bash(tail -5 /tmp/server.log)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -o /dev/null -w \"server: %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(go run *)",
+      "Bash(curl -s -o /dev/null \"http://kratos:4434/admin/identities\")",
+      "Bash(pkill -f 'exe/main')",
+      "Bash(pkill -f 'go run \\\\.')",
+      "Bash(gofmt -l .)"
+    ]
+  }
+}
