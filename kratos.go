@@ -10,30 +10,43 @@ import (
 )
 
 // handleRegistration は Kratos の Registration（ユーザー登録）フローを処理します。
+func handleRegistration(w http.ResponseWriter, r *http.Request) {
+	handleSelfServiceFlow(w, r, "registration", "registration.html")
+}
+
+// handleLogin は Kratos の Login（ログイン）フローを処理します。
+// 認証に成功すると Kratos がセッション Cookie（ory_kratos_session）を発行し、
+// default_browser_return_url へリダイレクトします。
+func handleLogin(w http.ResponseWriter, r *http.Request) {
+	handleSelfServiceFlow(w, r, "login", "login.html")
+}
+
+// handleSelfServiceFlow は Kratos のセルフサービスフロー（登録・ログイン）を処理する共通ハンドラです。
 //
 // 処理の流れ:
-//  1. flow ID がない場合: Kratos のブラウザ向け登録フロー開始エンドポイントへリダイレクトする。
+//  1. flow ID がない場合: Kratos のブラウザ向けフロー開始エンドポイントへリダイレクトする。
 //     Kratos は CSRF Cookie を発行したうえで、flow ID 付きで本ハンドラ（ui_url）へ戻してくる。
 //  2. flow ID がある場合: その flow をサーバー側で取得し、Kratos が返したフォーム構成
 //     （入力フィールド・CSRF トークン）を動的に HTML へレンダリングする。
 //
 // フォームの送信先（action）は Kratos の公開エンドポイントになっているため、
-// ユーザーが送信するとブラウザから直接 Kratos へデータが渡り、ユーザー作成が完了する。
-func handleRegistration(w http.ResponseWriter, r *http.Request) {
+// ユーザーが送信するとブラウザから直接 Kratos へデータが渡り、フローが完了する。
+func handleSelfServiceFlow(w http.ResponseWriter, r *http.Request, flowType, tmpl string) {
+	startURL := kratosBrowserURL + "/self-service/" + flowType + "/browser"
 	flowID := r.URL.Query().Get("flow")
 
-	// flow ID が無ければ、Kratos に登録フローを開始させる（CSRF Cookie の発行 + flow ID の付与）。
+	// flow ID が無ければ、Kratos にフローを開始させる（CSRF Cookie の発行 + flow ID の付与）。
 	if flowID == "" {
-		http.Redirect(w, r, kratosBrowserURL+"/self-service/registration/browser", http.StatusSeeOther)
+		http.Redirect(w, r, startURL, http.StatusSeeOther)
 		return
 	}
 
 	// ブラウザの Cookie を転送して flow を取得する（CSRF 検証のため Cookie が必須）。
-	flow, cookies, err := fetchFlow("registration", flowID, r.Header.Get("Cookie"))
+	flow, cookies, err := fetchFlow(flowType, flowID, r.Header.Get("Cookie"))
 	if err != nil {
 		// flow が期限切れ・無効などで取得できない場合は、新しいフローを開始し直す。
-		log.Printf("failed to fetch registration flow: %v", err)
-		http.Redirect(w, r, kratosBrowserURL+"/self-service/registration/browser", http.StatusSeeOther)
+		log.Printf("failed to fetch %s flow: %v", flowType, err)
+		http.Redirect(w, r, startURL, http.StatusSeeOther)
 		return
 	}
 
@@ -42,7 +55,7 @@ func handleRegistration(w http.ResponseWriter, r *http.Request) {
 		http.SetCookie(w, c)
 	}
 
-	renderTemplate(w, "registration.html", buildFormView(flow))
+	renderTemplate(w, tmpl, buildFormView(flow))
 }
 
 // Kratos には 2 種類のベース URL が必要です。
